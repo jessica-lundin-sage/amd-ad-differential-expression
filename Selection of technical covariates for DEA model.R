@@ -13,8 +13,8 @@ library(synapser)
 synLogin()
 
 
-metrics_synid_input <- "syn76845876" # metrics file containing all picard metrics avaialble, rsem, samtools, etc
-rds_file <- "syn77540009" # "MSBB_md_counts_cqn_FINAL.rds"
+metrics_synid_input <- "syn76845876" # metrics file containing all picard metrics avaialble, rsem, samtools, etc by specimenID
+rds_file <- "syn77540009" # "MSBB_md_counts_cqn_FINAL.rds" rds file containing metadata, cqn normalized counts (log2)
 
 
 metrics <- read.csv(synGet(metrics_synid_input)$path, stringsAsFactors = FALSE) # metrics file containing all picard metrics avaialble, rsem, samtools, etc
