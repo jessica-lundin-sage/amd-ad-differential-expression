@@ -7,8 +7,6 @@
 # metrics by variance-weighted r², so that the technical covariates for the final models would 
 # be the ones most consistently associated with expression variation.
 
-# METHODS PARAGRAPH: https://docs.google.com/document/d/1P9MGvPoKfqIYkab_YxBJAO7F7IYiAMrYfF_ncCpcvFI/edit?usp=sharing
-
 library(corrplot)
 library(tidyverse)
 library(synapser)
@@ -141,6 +139,9 @@ summary_tbl <- data.frame(
   n_sig_pcs   = rowSums(padj < fdr)
 )
 summary_tbl <- summary_tbl[order(-summary_tbl$weighted_r2), ]
+print(tissue_var[l])
+print(tissue_var[l])
+print(tissue_var[l])
 print(summary_tbl, row.names = FALSE, digits = 3)
 write.csv(summary_tbl, paste("qc_metrics_vs_PCs_",tissue_var[l],"_summary.csv", sep=""), row.names = FALSE)
 
@@ -168,19 +169,43 @@ dev.off()
 
 
 
+
+## ---- Correlate each metric with every other metric (using cor.test) ----
+n_m <- ncol(m)
+C <- p_m <- matrix(NA_real_, n_m, n_m,
+                   dimnames = list(colnames(m), colnames(m)))
+diag(C) <- 1
+diag(p_m) <- 0
+
+for (i in seq_len(n_m - 1)) {
+  for (j in (i + 1):n_m) {
+    ok <- complete.cases(m[[i]], m[[j]])
+    ct_m <- suppressWarnings(
+      cor.test(m[[i]][ok], m[[j]][ok], method = cor_method, exact = FALSE)
+    )
+    C[i, j]   <- C[j, i]   <- unname(ct_m$estimate)
+    p_m[i, j] <- p_m[j, i] <- ct_m$p.value
+  }
+}
+
+# Optional: BH-adjusted p-values across unique pairs
+padj_m <- matrix(NA_real_, n_m, n_m, dimnames = dimnames(p_m))
+ut <- upper.tri(p_m)
+padj_m[ut] <- p.adjust(p_m[ut], method = "BH")
+padj_m[lower.tri(padj_m)] <- t(padj_m)[lower.tri(padj_m)]
+
+## ---- List highly correlated pairs ----
 thr <- 0.6
-
-C <- cor(m, method = "spearman", use = "pairwise.complete.obs")
-
-## ---- 1. List highly correlated pairs ----
 idx <- which(abs(C) >= thr & upper.tri(C), arr.ind = TRUE)
 pairs <- data.frame(
   var1 = rownames(C)[idx[, 1]],
   var2 = colnames(C)[idx[, 2]],
-  r    = C[idx]
+  r    = C[idx],
+  p    = p_m[idx],
+  padj = padj_m[idx]
 )
 pairs <- pairs[order(-abs(pairs$r)), ]
-tissue2
+print("Correlate each metric with every other metric")
 print(pairs, row.names = FALSE, digits = 3)
 }
 
