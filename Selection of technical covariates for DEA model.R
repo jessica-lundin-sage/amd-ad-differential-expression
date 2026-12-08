@@ -7,6 +7,8 @@
 # metrics by variance-weighted r², so that the technical covariates for the final models would 
 # be the ones most consistently associated with expression variation.
 
+# METHODS PARAGRAPH: https://docs.google.com/document/d/1P9MGvPoKfqIYkab_YxBJAO7F7IYiAMrYfF_ncCpcvFI/edit?usp=sharing
+
 library(corrplot)
 library(tidyverse)
 library(synapser)
