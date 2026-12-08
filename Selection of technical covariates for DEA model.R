@@ -80,7 +80,7 @@ cor_method <- "spearman"  # robust to skewed metrics / outlier samples
 fdr        <- 0.05
 
 table(md_metrics$tissue2)
-tissue_var <- c("FP","IFG","PG","STG")
+tissue_var <- unique(md_metrics$tissue2)
 
 for (l in 1:length(tissue_var)){
   
