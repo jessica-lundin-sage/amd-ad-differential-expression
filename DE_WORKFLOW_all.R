@@ -180,6 +180,10 @@ run_DE_pipeline <- function(cfg, qc_plots = TRUE) {
   # 2. Cohort-specific metadata prep (may add columns and/or drop rows)
   md_sv <- cfg$prep_metadata(md_sv)
   
+  ## TEMP
+  #md_sv <- md_sv[md_sv$diag2 != "OTHER2",]   ## TEMP
+  #md_sv <- md_sv[md_sv$diagnosis != "OTHER",]   ## TEMP
+  
   # formula
   form_final0 <- as.formula(cfg$formula_str)
   
@@ -195,6 +199,7 @@ run_DE_pipeline <- function(cfg, qc_plots = TRUE) {
   dge_cqn <- dge_cqn[, keep_samples]
   dge_cqn$E <- dge_cqn$E[, keep_samples, drop = FALSE]
   
+  md_sv <- as.data.frame(md_sv)
   rownames(md_sv) <- md_sv$specimenID
   specID <- colnames(dge_cqn$counts)
   geneID <- rownames(dge_cqn$counts)
@@ -354,6 +359,7 @@ msbb_prep_metadata <- function(md_sv, qc_plots = TRUE) {
   md_sv <- md_sv[md_sv$tissue2 != "PC", ]
   md_sv[md_sv$tissue2 == "PG", "tissue2"] <- "PHG"
   
+  md_sv$splice_ratio <- md_sv$Number.of.splices..Total/ md_sv$Uniquely.mapped.reads.number
   # Rank-based inverse normal transform for ageDeath, to account for the
   # large number of subjects truncated at "90+"
   md_sv$ageDeath_invnorm <- rank_inverse_normal(md_sv$ageDeath)
@@ -373,6 +379,7 @@ msbb_prep_metadata <- function(md_sv, qc_plots = TRUE) {
 
 rosmap_prep_metadata <- function(md_sv, qc_plots = TRUE) {
   md_sv[md_sv$tissue2 == "CN", "tissue2"] <- "ACC"
+  md_sv$splice_ratio <- md_sv$Number.of.splices..Total/ md_sv$Uniquely.mapped.reads.number
   md_sv$final_batch <- factor(md_sv$final_batch)
   md_sv$ageDeath_invnorm <- rank_inverse_normal(md_sv$ageDeath)
   md_sv$PMI_log <- log(md_sv$PMI)
@@ -381,6 +388,7 @@ rosmap_prep_metadata <- function(md_sv, qc_plots = TRUE) {
 
 mayo_prep_metadata <- function(md_sv, qc_plots = TRUE) {
   md_sv[md_sv$tissue2 == "CER", "tissue2"] <- "CBE"
+  md_sv$splice_ratio <- md_sv$Number.of.splices..Total/ md_sv$Uniquely.mapped.reads.number
   md_sv$ageDeath_invnorm <- rank_inverse_normal(md_sv$ageDeath)
   md_sv$diag2 <- NA_character_
   md_sv$diag2[md_sv$diagnosis == "Alzheimer Disease"]              <- "AD2"
@@ -412,7 +420,7 @@ msbb_cfg <- list(
   control_level           = "CT2",
   case_label              = "AD",     # contrast names use AD/CT, not AD2/CT2
   control_label           = "CT",
-  formula_str             = "~ 0 + group + PMI_log + RIN + apoe4Status + ageDeath_invnorm + PC1_metrics + PC2_metrics + PC3_metrics + PC4_metrics + (1|sequencingBatch) + (1|individualID)",
+  formula_str             = "~ 0 + group + PMI_log + RIN + ageDeath_invnorm + Uniquely.mapped.reads.. + splice_ratio + Mismatch.rate.per.base... + Average.mapped.length + (1|sequencingBatch) + (1|individualID)",
   prep_metadata           = msbb_prep_metadata,
   n_workers               = 4,
   used                    = c("syn77540009"),
@@ -437,7 +445,7 @@ rosmap_cfg <- list(
   control_level           = "CT2",
   case_label              = "AD",
   control_label           = "CT",
-  formula_str             = "~ 0 + group + apoe4Status + ageDeath_invnorm + PMI_log + RIN + libraryPrep + PC1_metrics + PC2_metrics + PC3_metrics + PC4_metrics + (1|final_batch) + (1|individualID)",
+  formula_str             = "~ 0 + group + ageDeath_invnorm + PMI_log + RIN + splice_ratio + picard_PERCENT_DUPLICATION + Average.input.read.length + Mismatch.rate.per.base... + cohort + final_batch + (1|individualID)",
   prep_metadata           = rosmap_prep_metadata,
   n_workers               = 4,
   used                    = c("syn77559937"),
@@ -463,7 +471,7 @@ mayo_cfg <- list(
   control_level           = "CT2",
   case_label              = "AD",
   control_label           = "CT",
-  formula_str             = "~ 0 + group + apoe4Status + ageDeath_invnorm + RIN + PC1_metrics + PC2_metrics + PC3_metrics + (1|flowcell) + (1|individualID)",
+  formula_str             = "~ 0 + group + ageDeath_invnorm + RIN + splice_ratio +  X..of.reads.unmapped..too.short + Uniquely.mapped.reads.. + (1|flowcell) + (1|individualID)",
   prep_metadata           = mayo_prep_metadata,
   n_workers               = 4,
   used                    = c("syn77548692"),
@@ -488,7 +496,7 @@ msbb_cfg_plus_clinical <- list(
   control_level           = "CT",
   case_label              = "AD",
   control_label           = "CT",
-  formula_str             = "~ 0 + group + PMI_log + RIN + apoe4Status + ageDeath_invnorm + PC1_metrics + PC2_metrics + PC3_metrics + PC4_metrics + (1|sequencingBatch) + (1|individualID)",
+  formula_str             = "~ 0 + group + PMI_log + RIN + ageDeath_invnorm + Uniquely.mapped.reads.. + splice_ratio + Mismatch.rate.per.base... + Average.mapped.length + (1|sequencingBatch) + (1|individualID)",
   prep_metadata           = msbb_prep_metadata,
   n_workers               = 4,
   used                    = c("syn77540009"),
@@ -513,7 +521,7 @@ rosmap_cfg_plus_clinical <- list(
   control_level           = "CT",
   case_label              = "AD",
   control_label           = "CT",
-  formula_str             = "~ 0 + group + apoe4Status + ageDeath_invnorm + PMI_log + RIN + libraryPrep + PC1_metrics + PC2_metrics + PC3_metrics + PC4_metrics + (1|final_batch) + (1|individualID)",
+  formula_str             = "~ 0 + group + ageDeath_invnorm + PMI_log + RIN + splice_ratio + picard_PERCENT_DUPLICATION + Average.input.read.length + Mismatch.rate.per.base... + cohort + final_batch + (1|individualID)",
   prep_metadata           = rosmap_prep_metadata,
   n_workers               = 4,
   used                    = c("syn77559937"),
@@ -558,5 +566,6 @@ result_mayo_sexadj   <- run_DE_pipeline(mayo_cfg_sexadj)
 
 result_msbb_plus_clinical_sexadj   <- run_DE_pipeline(msbb_cfg_plus_clinical_sexadj)
 result_rosmap_plus_clinical_sexadj <- run_DE_pipeline(rosmap_cfg_plus_clinical_sexadj)
+
 
 
