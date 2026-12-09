@@ -87,7 +87,7 @@ for (l in 1:length(tissue_var)){
 tissue_var2 <- tissue_var[l]
 id_tissue <- md_metrics$specimenID[md_metrics$tissue2 == tissue_var[l]]
 
-tissue2
+print(tissue_var[l])
 cqn_E_forPCs <- as.data.frame(cqn_E)
 md_cts <- cqn_E_forPCs[,colnames(cqn_E_forPCs) %in% md_metrics$specimenID]
 common <- intersect(colnames(cqn_E_forPCs), rownames(metrics3))
