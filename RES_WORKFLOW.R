@@ -200,6 +200,7 @@ run_DE_residuals_pipeline <- function(cfg, qc_plots = TRUE) {
   dge_cqn$E <- dge_cqn$E[, keep_samples, drop = FALSE]
   
   # 3. Align dge_cqn <-> md_sv exactly as all three originals did
+  md_sv <- as.data.frame(md_sv)
   rownames(md_sv) <- md_sv$specimenID
   specID <- colnames(dge_cqn$counts)
   geneID <- rownames(dge_cqn$counts)
