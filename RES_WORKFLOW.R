@@ -455,7 +455,7 @@ mayo_prep_metadata <- function(md_sv, qc_plots = TRUE) {
 ## Cohort configs — this is the part you edit per run
 ## ----------------------------------------------------------------------------
 
-de_formula_shared <- "~ 0 + group + apoe4Status + ageDeath_invnorm + (1|individualID)"
+de_formula_shared <- "~ 0 + group + ageDeath_invnorm + (1|individualID)"
 
 msbb_cfg <- list(
   name                 = "MSBB",
@@ -464,8 +464,8 @@ msbb_cfg <- list(
   #output_parent_synid  = "syn77539791", # Staging
   output_parent_synid_res  = "syn77802600", # res-counts
   output_parent_synid_de  = "syn77956686", # de-res-counts
-  output_filename_res  = "res-counts_msbb.csv",
-  output_filename_de   = "de-res_MSBB_neuro.path.diag_sex_stratified.csv",
+  output_filename_res  = "res-counts_msbb2.csv",
+  output_filename_de   = "de-res_MSBB_neuro.path.diag_sex_stratified2.csv",
   tissue_levels        = c("FP", "IFG", "PHG", "STG"),
   sex_levels           = c("male", "female"),
   diagnosis_var        = "diag2",
@@ -474,7 +474,7 @@ msbb_cfg <- list(
   control_level        = "CT2",
   case_label              = "AD",     # contrast names use AD/CT, not AD2/CT2
   control_label           = "CT",
-  residual_formula_str = "~ PMI_log + RIN + PC1_metrics + PC2_metrics + PC3_metrics + PC4_metrics + (1|sequencingBatch)",
+  residual_formula_str = "~ PMI_log + RIN + Uniquely.mapped.reads.. + splice_ratio + Mismatch.rate.per.base... + Average.mapped.length + (1|sequencingBatch)",
   residuals_method     = "variancePartition",
   de_formula_str       = de_formula_shared,
   prep_metadata        = msbb_prep_metadata,
@@ -488,8 +488,8 @@ rosmap_cfg <- list(
   #output_parent_synid = "syn77539791", # Staging
   output_parent_synid_res  = "syn77802600", # res-counts
   output_parent_synid_de  = "syn77956686", # de-res-counts
-  output_filename_res  = "res-counts_rosmap.csv",  
-  output_filename_de   = "de-res_ROSMAP_neuro.path.diag_sex_stratified.csv",
+  output_filename_res  = "res-counts_rosmap2.csv",  
+  output_filename_de   = "de-res_ROSMAP_neuro.path.diag_sex_stratified2.csv",
   tissue_levels        = c("DLPFC", "PCC", "ACC"),
   sex_levels           = c("male", "female"),
   diagnosis_var        = "diag2",
@@ -498,7 +498,7 @@ rosmap_cfg <- list(
   control_level        = "CT2",
   case_label              = "AD",     # contrast names use AD/CT, not AD2/CT2
   control_label           = "CT",
-  residual_formula_str = "~ PMI_log + RIN + libraryPrep + PC1_metrics + PC2_metrics + PC3_metrics + PC4_metrics + (1|final_batch)",
+  residual_formula_str = "~ PMI_log + RIN + splice_ratio + picard_PERCENT_DUPLICATION + Average.input.read.length + Mismatch.rate.per.base... + cohort + final_batch",
   residuals_method     = "variancePartition",
   de_formula_str       = de_formula_shared,
   prep_metadata        = rosmap_prep_metadata,
@@ -511,8 +511,8 @@ mayo_cfg <- list(
   input_synid          = "syn77548692",  # MAYO_md_counts_cqn_FINAL.rds - new syn folder
   output_parent_synid_res  = "syn77802600", # res-counts
   output_parent_synid_de  = "syn77956686", # de-res-counts
-  output_filename_res  = "res-counts_mayo.csv",
-  output_filename_de   = "de-res_MAYO_neuro.path.diag_sex_stratified.csv",
+  output_filename_res  = "res-counts_mayo2.csv",
+  output_filename_de   = "de-res_MAYO_neuro.path.diag_sex_stratified2.csv",
   tissue_levels        = c("CBE", "TCX"),
   sex_levels           = c("male", "female"),
   diagnosis_var        = "diag2",
@@ -521,7 +521,7 @@ mayo_cfg <- list(
   control_level        = "CT2",
   case_label              = "AD",     # contrast names use AD/CT, not AD2/CT2
   control_label           = "CT",
-  residual_formula_str = "~ RIN + PC1_metrics + PC2_metrics + PC3_metrics + (1|flowcell)",
+  residual_formula_str = "~ RIN + splice_ratio +  X..of.reads.unmapped..too.short + Uniquely.mapped.reads.. + (1|flowcell)",
   residuals_method     = "variancePartition",
   de_formula_str       = de_formula_shared,
   prep_metadata        = mayo_prep_metadata,
