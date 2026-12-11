@@ -37,12 +37,14 @@
 ## instead.
 ## ============================================================================
 
+#install.packages(c("Matrix", "lme4"), repos = "https://cloud.r-project.org")
 pacman::p_load(tidyverse, limma, edgeR, biomaRt, DESeq2, vsn, sva, pamr)
 pacman::p_load(synapser, dplyr, purrr, readr, lubridate, stringr, tibble, ggplot2)
 pacman::p_load(variancePartition, BiocParallel, png, grid, knitr)
 pacman::p_load(dplyr, ggplot2, viridis, patchwork, matrixStats, stringr, forcats, plotly, knitr, kableExtra)
 pacman::p_load(cqn, ggrepel, RColorBrewer)
-
+pacman::p_load(variancePartition)
+library(variancePartition)
 library(synapser)
 synLogin()
 
@@ -419,6 +421,7 @@ run_DE_residuals_pipeline <- function(cfg, qc_plots = TRUE) {
 
 msbb_prep_metadata <- function(md_sv, qc_plots = TRUE) {
   md_sv$ageDeath_invnorm <- rank_inverse_normal(md_sv$ageDeath)
+  md_sv$splice_ratio <- md_sv$Number.of.splices..Total/ md_sv$Uniquely.mapped.reads.number
   md_sv <- md_sv[md_sv$tissue2 != "PC", ]
   md_sv[md_sv$tissue2 == "PG", "tissue2"] <- "PHG"
   md_sv$PMI_log <- log(md_sv$PMI)
@@ -432,6 +435,7 @@ msbb_prep_metadata <- function(md_sv, qc_plots = TRUE) {
 
 rosmap_prep_metadata <- function(md_sv, qc_plots = TRUE) {
   md_sv$ageDeath_invnorm <- rank_inverse_normal(md_sv$ageDeath)
+  md_sv$splice_ratio <- md_sv$Number.of.splices..Total/ md_sv$Uniquely.mapped.reads.number
   md_sv[md_sv$tissue2 == "CN", "tissue2"] <- "ACC"
   md_sv$PMI_log <- log(md_sv$PMI)
   md_sv$final_batch <- factor(md_sv$final_batch)
@@ -442,6 +446,7 @@ rosmap_prep_metadata <- function(md_sv, qc_plots = TRUE) {
 
 mayo_prep_metadata <- function(md_sv, qc_plots = TRUE) {
   md_sv$ageDeath_invnorm <- rank_inverse_normal(md_sv$ageDeath)
+  md_sv$splice_ratio <- md_sv$Number.of.splices..Total/ md_sv$Uniquely.mapped.reads.number
   md_sv[md_sv$tissue2 == "CER", "tissue2"] <- "CBE"
   md_sv$diag2 <- NA_character_
   md_sv$diag2[md_sv$diagnosis == "Alzheimer Disease"]              <- "AD2"
@@ -456,7 +461,7 @@ mayo_prep_metadata <- function(md_sv, qc_plots = TRUE) {
 ## Cohort configs — this is the part you edit per run
 ## ----------------------------------------------------------------------------
 
-de_formula_shared <- "~ 0 + group + ageDeath_invnorm + (1|individualID)"
+de_formula_shared <- "~ 0 + group + (1|individualID)"
 
 msbb_cfg <- list(
   name                 = "MSBB",
